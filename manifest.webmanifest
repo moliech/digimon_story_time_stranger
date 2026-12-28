@@ -1,0 +1,17 @@
+{
+  "name": "Time Stranger — Digipedia y Evoluciones",
+  "short_name": "Time Stranger",
+  "description": "Planificador desplegable de digievoluciones, buscador de rutas, Digipedia de los 475 Digimon y seguimiento de equipo para Digimon Story: Time Stranger.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#16181C",
+  "theme_color": "#16181C",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#16181C" />
+  <title>Time Stranger — Digipedia y Evoluciones</title>
+  <meta name="description" content="Árbol desplegable de digievoluciones, buscador de rutas, Digipedia completa (475 Digimon) y seguimiento de equipo para Digimon Story: Time Stranger." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Encabezado principal -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" stroke="#E2A96F" stroke-width="2"/>
+            <circle cx="12" cy="12" r="5" fill="#181B21" stroke="#58B8D9" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="2" fill="#E2A96F"/>
+            <line x1="12" y1="1" x2="12" y2="4" stroke="#E2A96F" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="20" x2="12" y2="23" stroke="#58B8D9" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">TIME STRANGER</span>
+          <span class="brand-sub">Digipedia · Evoluciones</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-top-icon" id="btn-open-qr" aria-label="Compartir QR y créditos">
+          <span id="header-qr-icon"></span>
+          <span>QR / Info</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content" id="main-content">
+      <!-- TAB 1: ÁRBOL DESPLEGABLE -->
+      <section class="tab-panel active" id="tab-tree" aria-label="Árbol de digievoluciones">
+        <div class="card-block quick-start-block">
+          <div class="picker-wrap">
+            <div class="search-input-wrap">
+              <span class="search-icon" id="tree-search-icon"></span>
+              <input
+                type="search"
+                id="tree-root-search"
+                class="search-input"
+                placeholder="Buscar Digimon (ej. Nyaromon, Agumon)…"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+              />
+              <button type="button" class="btn-clear-search hidden" id="tree-search-clear" aria-label="Limpiar búsqueda">&times;</button>
+            </div>
+            <div class="autocomplete-dropdown hidden" id="tree-root-dropdown" role="listbox"></div>
+          </div>
+
+          <div class="pill-strip" id="tree-category-pills" role="tablist" aria-label="Categorías rápidas">
+            <button type="button" class="chip-tab active" data-cat="starters">Starters</button>
+            <button type="button" class="chip-tab" data-cat="it1">In-Training I (7)</button>
+            <button type="button" class="chip-tab" data-cat="it2">In-Training II (13)</button>
+            <button type="button" class="chip-tab" data-cat="recent">Recientes</button>
+          </div>
+
+          <div class="starter-chips-row" id="tree-quick-chips"></div>
+        </div>
+
+        <div class="tree-controls">
+          <div class="segmented" role="group" aria-label="Dirección del árbol">
+            <button type="button" class="seg-btn active" data-dir="forward" id="btn-dir-forward">Evoluciones →</button>
+            <button type="button" class="seg-btn" data-dir="backward" id="btn-dir-backward">← De-digievoluciones</button>
+          </div>
+
+          <div class="tree-actions-row">
+            <button type="button" class="pill-toggle" id="btn-toggle-reqs" aria-pressed="false">Requisitos</button>
+            <button type="button" class="btn-mini" id="btn-expand-level">+1 Nivel</button>
+            <button type="button" class="btn-mini" id="btn-collapse-all">Colapsar</button>
+            <button type="button" class="btn-mini accent" id="btn-root-detail">Ver ficha</button>
+          </div>
+        </div>
+
+        <div class="tree-stage">
+          <div class="tree-scroll" id="tree-container"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BUSCADOR DE RUTAS A → B -->
+      <section class="tab-panel" id="tab-routes" aria-label="Buscador de rutas">
+        <div class="card-block route-builder">
+          <div class="route-pickers">
+            <div class="route-picker-box">
+              <label class="field-label" for="route-from-input">Origen</label>
+              <div class="picker-selected" id="route-from-preview"></div>
+              <div class="picker-wrap">
+                <div class="search-input-wrap compact">
+                  <span class="search-icon" id="route-from-icon"></span>
+                  <input type="search" id="route-from-input" class="search-input" placeholder="Buscar origen…" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="autocomplete-dropdown hidden" id="route-from-dropdown"></div>
+              </div>
+            </div>
+
+            <button type="button" class="btn-swap-route" id="btn-swap-route" title="Intercambiar origen y objetivo" aria-label="Intercambiar origen y objetivo">
+              <span id="icon-swap-route"></span>
+            </button>
+
+            <div class="route-picker-box">
+              <label class="field-label" for="route-to-input">Objetivo</label>
+              <div class="picker-selected" id="route-to-preview"></div>
+              <div class="picker-wrap">
+                <div class="search-input-wrap compact">
+                  <span class="search-icon" id="route-to-icon"></span>
+                  <input type="search" id="route-to-input" class="search-input" placeholder="Buscar objetivo…" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="autocomplete-dropdown hidden" id="route-to-dropdown"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="route-team-shortcuts hidden" id="route-team-shortcuts"></div>
+
+          <div class="route-options">
+            <button type="button" class="pill-toggle active" id="opt-devolve" aria-pressed="true">De-digievoluciones</button>
+            <button type="button" class="pill-toggle active" id="opt-items" aria-pressed="true">Objetos</button>
+            <button type="button" class="pill-toggle active" id="opt-jogress" aria-pressed="true">Jogress</button>
+            <label class="discount-select-wrap">
+              <span>Desc. stats</span>
+              <select id="opt-discount" class="select-compact" aria-label="Descuento por personalidad">
+                <option value="0">0%</option>
+                <option value="20">-20%</option>
+                <option value="40">-40%</option>
+                <option value="60">-60%</option>
+                <option value="80">-80%</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="route-results" class="route-results"></div>
+      </section>
+
+      <!-- TAB 3: DIGIPEDIA -->
+      <section class="tab-panel" id="tab-dex" aria-label="Digipedia completa">
+        <div class="card-block dex-toolbar">
+          <div class="search-input-wrap">
+            <span class="search-icon" id="dex-search-icon"></span>
+            <input type="search" id="dex-search-input" class="search-input" placeholder="Buscar nombre, #número, rasgo o habilidad…" autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn-clear-search hidden" id="dex-search-clear" aria-label="Limpiar búsqueda">&times;</button>
+          </div>
+
+          <div class="dex-progress-row">
+            <div class="dex-progress-meta">
+              <span id="dex-owned-label">0 / 475 obtenidos</span>
+              <span id="dex-count-label">475 resultados</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="dex-owned-bar" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="pill-strip" id="dex-gen-filters" aria-label="Filtrar por etapa"></div>
+          <div class="pill-strip" id="dex-attr-filters" aria-label="Filtrar por atributo"></div>
+
+          <div class="dex-extra-row">
+            <div class="pill-strip compact" id="dex-extra-filters" aria-label="Filtros adicionales"></div>
+            <select id="dex-sort" class="select-compact" aria-label="Ordenar resultados">
+              <option value="number"># Digipedia</option>
+              <option value="name">Nombre A–Z</option>
+              <option value="total99">Total Lv.99</option>
+              <option value="ATK">ATK Lv.99</option>
+              <option value="INT">INT Lv.99</option>
+              <option value="SPD">SPD Lv.99</option>
+              <option value="HP">HP Lv.99</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="dex-grid" id="dex-grid"></div>
+        <div class="load-more-wrap hidden" id="dex-load-more-wrap">
+          <button type="button" class="btn-secondary" id="btn-dex-more">Cargar más</button>
+        </div>
+      </section>
+
+      <!-- TAB 4: MI EQUIPO -->
+      <section class="tab-panel" id="tab-team" aria-label="Mi Equipo y seguimiento">
+        <div class="team-header-row">
+          <div>
+            <h1 class="section-title">Mi Equipo</h1>
+            <p class="section-sub">Sigue tus Digimon actuales, su meta y el próximo paso de evolución.</p>
+          </div>
+          <button type="button" class="btn-primary" id="btn-add-team">
+            <span id="icon-add-team"></span>
+            <span>Agregar</span>
+          </button>
+        </div>
+
+        <div id="team-list" class="team-list"></div>
+
+        <div class="card-block sync-card">
+          <h2 class="card-title">Sincronización y Modo Offline</h2>
+          <p class="card-desc">Los datos se guardan en tu navegador. Usa estos botones para pasar tu equipo entre el PC y el teléfono o jugar sin internet.</p>
+
+          <div class="sync-actions">
+            <button type="button" class="btn-secondary" id="btn-share-team-link">
+              <span id="icon-share-team"></span>
+              <span>Copiar enlace de mi equipo</span>
+            </button>
+            <button type="button" class="btn-secondary" id="btn-export-json">
+              <span id="icon-export-json"></span>
+              <span>Exportar JSON</span>
+            </button>
+            <button type="button" class="btn-secondary" id="btn-import-json">
+              <span id="icon-import-json"></span>
+              <span>Importar JSON</span>
+            </button>
+            <input type="file" id="import-file-input" accept="application/json,.json" class="hidden" />
+          </div>
+
+          <div class="offline-box">
+            <div class="offline-info">
+              <span class="offline-icon" id="icon-offline"></span>
+              <div>
+                <strong>Sprites offline (475 WebP)</strong>
+                <div class="offline-status" id="offline-status">Se guardan automáticamente al navegar o descárgalos todos aquí.</div>
+              </div>
+            </div>
+            <button type="button" class="btn-mini accent" id="btn-precache-all">Descargar todo</button>
+            <div class="progress-track hidden" id="offline-progress-track">
+              <div class="progress-fill accent-2" id="offline-progress-bar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Navegación inferior fija -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-item active" data-tab="tree">
+        <span class="nav-icon" id="nav-icon-tree"></span>
+        <span class="nav-label">Árbol</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="routes">
+        <span class="nav-icon" id="nav-icon-routes"></span>
+        <span class="nav-label">Rutas</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="dex">
+        <span class="nav-icon" id="nav-icon-dex"></span>
+        <span class="nav-label">Digipedia</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="team">
+        <span class="nav-icon" id="nav-icon-team"></span>
+        <span class="nav-label">Mi Equipo</span>
+        <span class="nav-badge hidden" id="team-count-badge">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: DETALLE DE DIGIMON -->
+  <div class="modal-backdrop hidden" id="modal-digi" role="dialog" aria-modal="true" aria-labelledby="modal-digi-title">
+    <div class="modal-sheet detail-sheet">
+      <button type="button" class="modal-close" id="btn-close-digi" aria-label="Cerrar">&times;</button>
+      <div id="modal-digi-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: AGREGAR / EDITAR EQUIPO -->
+  <div class="modal-backdrop hidden" id="modal-team-edit" role="dialog" aria-modal="true" aria-labelledby="modal-team-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modal-team-title">Agregar a Mi Equipo</h2>
+        <button type="button" class="modal-close inline" id="btn-close-team-edit" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="team-edit-form" class="team-form">
+        <input type="hidden" id="team-edit-id" value="" />
+
+        <div class="form-field">
+          <label class="field-label" for="team-cur-input">Digimon actual *</label>
+          <div class="picker-selected" id="team-cur-preview"></div>
+          <div class="picker-wrap">
+            <input type="search" id="team-cur-input" class="search-input plain" placeholder="Buscar Digimon actual…" autocomplete="off" spellcheck="false" />
+            <div class="autocomplete-dropdown hidden" id="team-cur-dropdown"></div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <div class="field-label-row">
+            <label class="field-label" for="team-target-input">Meta / Objetivo (opcional)</label>
+            <button type="button" class="link-btn" id="btn-clear-team-target">Quitar meta</button>
+          </div>
+          <div class="picker-selected" id="team-target-preview"></div>
+          <div class="picker-wrap">
+            <input type="search" id="team-target-input" class="search-input plain" placeholder="Buscar evolución objetivo…" autocomplete="off" spellcheck="false" />
+            <div class="autocomplete-dropdown hidden" id="team-target-dropdown"></div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="field-label" for="team-note-input">Nota personal (opcional)</label>
+          <input type="text" id="team-note-input" class="search-input plain" maxlength="120" placeholder="Ej. Subir INT y Agent Rank 5…" />
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="btn-cancel-team-edit">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AVANZAR PASO RÁPIDO -->
+  <div class="modal-backdrop hidden" id="modal-advance" role="dialog" aria-modal="true" aria-labelledby="modal-advance-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modal-advance-title">Evolucionar / Cambiar</h2>
+        <button type="button" class="modal-close inline" id="btn-close-advance" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="modal-advance-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: QR Y CRÉDITOS -->
+  <div class="modal-backdrop hidden" id="modal-qr" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-sheet qr-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title" id="qr-modal-title">Abrir en el Teléfono</h2>
+        <button type="button" class="modal-close inline" id="btn-close-qr" aria-label="Cerrar">&times;</button>
+      </div>
+      <p class="qr-desc">Escanea este código QR para abrir la app en tu móvil o instalarla como acceso directo.</p>
+      <div class="qr-frame" id="qr-svg-container"></div>
+      <div class="qr-url-box">
+        <code id="qr-url-text">https://moliech.github.io/digimon_story_time_stranger/</code>
+        <button type="button" class="btn-mini accent" id="btn-copy-url">Copiar</button>
+      </div>
+      <div class="qr-local-tip hidden" id="qr-local-tip">
+        <strong>Vista previa local:</strong> El código QR apunta a la URL publicada de GitHub Pages.
+      </div>
+      <div class="credits-box">
+        <h3>Derechos y Créditos</h3>
+        <p>
+          <em>Digimon Story: Time Stranger</em>, sus personajes, datos y sprites pertenecen a
+          <strong>Bandai Namco Entertainment</strong> / Akiyoshi Hongo / Toei Animation.
+        </p>
+        <p>
+          Diseño desplegable inspirado en el <em>Digivolution Planner</em> de
+          <strong>Grindosaur</strong>. Base de datos y sprites comunitarios de
+          <a href="https://github.com/BSoD38/time-stranger-tree" target="_blank" rel="noopener noreferrer">BSoD38/time-stranger-tree</a>.
+        </p>
+        <p class="credits-author">Proyecto fan sin fines de lucro · <a href="https://github.com/moliech/digimon_story_time_stranger" target="_blank" rel="noopener noreferrer">@moliech</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="app-toast" role="status" aria-live="polite"></div>
+
+  <script src="data/digimon.js" defer></script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/planner.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
