@@ -1,16 +1,16 @@
-const CACHE_NAME = 'ts-digipedia-v3';
+const CACHE_NAME = 'ts-digipedia-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=3',
+  './styles.css?v=4',
   './manifest.webmanifest',
   './icon.svg',
-  './data/digimon.js?v=3',
-  './data/descriptions_es.js?v=3',
-  './js/i18n.js?v=3',
-  './js/icons.js?v=3',
-  './js/planner.js?v=3',
-  './js/app.js?v=3'
+  './data/digimon.js?v=4',
+  './data/descriptions_es.js?v=4',
+  './js/i18n.js?v=4',
+  './js/icons.js?v=4',
+  './js/planner.js?v=4',
+  './js/app.js?v=4'
 ];
 
 self.addEventListener('install', (event) => {
@@ -83,6 +83,7 @@ self.addEventListener('message', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     let done = 0;
+    let failed = 0;
     const total = urls.length;
     const concurrency = 8;
     let idx = 0;
@@ -96,9 +97,10 @@ self.addEventListener('message', (event) => {
           if (!existing) {
             const resp = await fetch(url);
             if (resp && resp.ok) await cache.put(url, resp);
+            else failed++;
           }
         } catch (_err) {
-          // Skip individual failures
+          failed++;
         }
         done++;
         if (source && (done % 10 === 0 || done === total)) {
@@ -110,6 +112,6 @@ self.addEventListener('message', (event) => {
     const workers = [];
     for (let i = 0; i < concurrency; i++) workers.push(worker());
     await Promise.all(workers);
-    if (source) source.postMessage({ type: 'PRECACHE_DONE', done, total });
+    if (source) source.postMessage({ type: 'PRECACHE_DONE', done, total, failed });
   })());
 });

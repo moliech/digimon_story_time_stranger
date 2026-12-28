@@ -21,6 +21,7 @@ Proyecto fan guiado por **Esteban J Molina** ([`@moliech`](https://github.com/mo
   - Sprites en local (`WebP 128×128`), búsqueda instantánea por nombre, `#número`, tipo, rasgo o habilidad.
   - Filtros por etapa (*In-Training I* a *Mega +*), atributo, montable, objeto, Jogress y progreso (`Obtenidos / Faltantes`).
   - Ficha modal con requisitos, evoluciones clicables, stats `Lv.1 / Lv.99`, resistencias de atributo/elemento y habilidades.
+  - Descripciones en español traducidas por Esteban J. Molina con asistencia de Antigravity (Gemini).
 - **Mi Equipo y sincronización PC ↔ Teléfono:**
   - Guarda tus Digimon actuales, su meta y notas en `localStorage` con cálculo automático del siguiente paso y botón **Avanzar paso**.
   - **Enlace directo `#team=...`**, exportación/importación en JSON y botón para **cachear los 475 sprites** y usar la app 100% sin conexión.
@@ -42,9 +43,11 @@ digimon_story_time_stranger/
 ├── assets/
 │   └── icons/            # 475 sprites optimizados en WebP (128×128)
 ├── data/
-│   └── digimon.js        # Base de datos de los 475 Digimon y sus ramas
+│   ├── digimon.js        # Base de datos de los 475 Digimon y sus ramas
+│   └── descriptions_es.js # Descripciones traducidas al español
 └── js/
     ├── icons.js          # Metadatos visuales, íconos SVG y generador QR offline
+    ├── i18n.js           # Etiquetas bilingües y traducción de habilidades
     ├── planner.js        # Requisitos con descuento y rutas óptimas A→B
     └── app.js            # UI, árbol desplegable, filtros, equipo y sincronización
 ```
@@ -74,4 +77,5 @@ digimon_story_time_stranger/
 - *Digimon*, *Digimon Story: Time Stranger*, sus personajes, nombres, estadísticas y sprites pertenecen a **Bandai Namco Entertainment** / **Akiyoshi Hongo / Toei Animation**.
 - Diseño del árbol desplegable inspirado en el *Digivolution Planner* de **Grindosaur**.
 - Datos y sprites recopilados a partir del repositorio comunitario [`BSoD38/time-stranger-tree`](https://github.com/BSoD38/time-stranger-tree).
+- Descripciones en español traducidas por Esteban J. Molina con asistencia de Antigravity (Gemini). El juego incluye voces en japonés e inglés; el español es localización de texto.
 - Proyecto fan sin fines de lucro creado para consulta personal mientras se juega.

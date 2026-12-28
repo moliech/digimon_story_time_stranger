@@ -22,7 +22,7 @@
     { id: 'Free', short: 'Libre', color: '#E2A96F', bg: 'rgba(226, 169, 111, 0.14)', border: 'rgba(226, 169, 111, 0.35)' },
     { id: 'Variable', short: 'Variable', color: '#B09AE8', bg: 'rgba(176, 154, 232, 0.14)', border: 'rgba(176, 154, 232, 0.35)' },
     { id: 'Unknown', short: 'Unknown', color: '#C6A3E0', bg: 'rgba(198, 163, 224, 0.14)', border: 'rgba(198, 163, 224, 0.35)' },
-    { id: 'No Data', short: 'No Data', color: '#9BA2AE', bg: 'rgba(155, 162, 174, 0.12)', border: 'rgba(155, 162, 174, 0.28)' }
+    { id: 'No Data', short: 'No Data', color: '#B0B7C3', bg: 'rgba(176, 183, 195, 0.12)', border: 'rgba(176, 183, 195, 0.28)' }
   ];
 
   const ATTR_META = Object.create(null);

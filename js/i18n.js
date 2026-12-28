@@ -39,7 +39,7 @@
     'Free': 'Libre',
     'Variable': 'Variable',
     'Unknown': 'Desconocido',
-    'No Data': 'Sin datos'
+    'No Data': 'Sin atributo'
   };
 
   const PERS_ES = {
@@ -489,7 +489,7 @@
     );
     s = s.replace(
       /If target's Attribute is anything other than No Data:/gi,
-      'Si el atributo del objetivo no es Sin datos:'
+      'Si el atributo del objetivo no es Sin atributo:'
     );
     s = s.replace(
       /If target's Generation is greater than user's:/gi,

@@ -705,10 +705,15 @@
     const listEl = document.getElementById('team-list');
     const team = state.team || [];
     if (!team.length) {
+      const isEs = I18N.getLang() === 'es';
       listEl.innerHTML = `
-        <div class="empty-state">
-          <strong>Tu equipo está vacío</strong>
-          Pulsa <em>Agregar</em> (o usa <em>Agregar a Mi Equipo</em> desde una ficha o ruta) para seguir tus Digimon y su próxima evolución.
+        <div class="empty-state team-empty">
+          <div class="team-empty-mark" aria-hidden="true">${UI.tree}</div>
+          <div class="team-empty-copy">
+            <strong>${isEs ? 'Tu equipo empieza aquí' : 'Build your team here'}</strong>
+            <p>${isEs ? 'Añade un Digimon y define su meta para tener a mano el siguiente paso de evolución.' : 'Add a Digimon and set a goal to keep its next evolution step close at hand.'}</p>
+          </div>
+          <button type="button" class="btn-primary team-empty-action" id="btn-team-empty-add">${UI.plus}<span>${isEs ? 'Añadir primer Digimon' : 'Add your first Digimon'}</span></button>
         </div>
       `;
       return;
@@ -1125,12 +1130,15 @@
         bar.style.width = `${pct}%`;
         status.textContent = `Descargando sprites: ${data.done} / ${data.total} (${pct}%)`;
       } else if (data.type === 'PRECACHE_DONE') {
+        const saved = Math.max(0, data.total - (data.failed || 0));
         track.classList.remove('hidden');
         bar.style.width = '100%';
-        status.textContent = `¡Listo! ${data.done} / ${data.total} sprites guardados offline.`;
+        status.textContent = data.failed
+          ? `Guardados ${saved} de ${data.total} sprites. ${data.failed} no se pudieron descargar; puedes volver a intentarlo.`
+          : `¡Listo! ${saved} / ${data.total} sprites guardados offline.`;
         btn.disabled = false;
-        btn.textContent = 'Actualizado';
-        showToast('Todos los sprites están listos para usar sin internet');
+        btn.textContent = data.failed ? 'Reintentar descarga' : 'Actualizado';
+        showToast(data.failed ? `Se guardaron ${saved} sprites; ${data.failed} fallaron.` : 'Todos los sprites están listos para usar sin internet');
       }
     });
   }
@@ -1394,6 +1402,10 @@
     // Team actions
     document.getElementById('btn-add-team').addEventListener('click', () => openTeamEditModal());
     document.getElementById('team-list').addEventListener('click', (e) => {
+      if (e.target.closest('#btn-team-empty-add')) {
+        openTeamEditModal();
+        return;
+      }
       const stepBtn = e.target.closest('[data-team-step]');
       if (stepBtn) {
         const entry = (state.team || []).find((m) => m.id === stepBtn.dataset.teamStep);
