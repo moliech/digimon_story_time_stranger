@@ -1099,8 +1099,18 @@
   function initServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     if (!window.location.protocol.startsWith('http')) return;
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    if (hadController) {
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloaded) return;
+        reloaded = true;
+        window.location.reload();
+      });
+    }
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
       swRegistration = reg;
+      reg.update().catch(() => {});
     }).catch(() => {});
 
     navigator.serviceWorker.addEventListener('message', (event) => {

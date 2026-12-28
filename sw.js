@@ -1,16 +1,16 @@
-const CACHE_NAME = 'ts-digipedia-v2';
+const CACHE_NAME = 'ts-digipedia-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css',
+  './styles.css?v=3',
   './manifest.webmanifest',
   './icon.svg',
-  './data/digimon.js',
-  './data/descriptions_es.js',
-  './js/i18n.js',
-  './js/icons.js',
-  './js/planner.js',
-  './js/app.js'
+  './data/digimon.js?v=3',
+  './data/descriptions_es.js?v=3',
+  './js/i18n.js?v=3',
+  './js/icons.js?v=3',
+  './js/planner.js?v=3',
+  './js/app.js?v=3'
 ];
 
 self.addEventListener('install', (event) => {
@@ -34,22 +34,45 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   if (!req.url.startsWith(self.location.origin)) return;
 
+  const url = new URL(req.url);
+  const isImageAsset =
+    url.pathname.includes('/assets/icons/') ||
+    /\.(webp|png|svg)$/i.test(url.pathname);
+
+  if (isImageAsset) {
+    // Cache-First solo para sprites/imágenes pesadas
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((resp) => {
+          if (resp && resp.status === 200) {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
+          return resp;
+        }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+      })
+    );
+    return;
+  }
+
+  // Network-First para HTML, JS, CSS y manifest (evita quedarse pegado en versiones viejas)
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((resp) => {
+    fetch(req, { cache: 'no-cache' })
+      .then((resp) => {
         if (resp && resp.status === 200) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
         return resp;
-      }).catch(() => {
-        if (req.mode === 'navigate') {
-          return caches.match('./index.html');
-        }
-        return new Response('', { status: 503, statusText: 'Offline' });
-      });
-    })
+      })
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
+          if (req.mode === 'navigate') return caches.match('./index.html');
+          return new Response('', { status: 503, statusText: 'Offline' });
+        })
+      )
   );
 });
 
