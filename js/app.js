@@ -5,10 +5,12 @@
   const DEX_PAGE_SIZE = 60;
 
   const DATA = window.TS_DATA;
+  const I18N = window.TS_I18N;
   const ICONS = window.TS_ICONS;
   const PLANNER = window.TS_PLANNER;
   const { list: ALL_LIST, bySlug: BY_SLUG } = DATA;
   const { UI, GEN_META, ATTR_META, GENERATIONS, ATTRIBUTES, STARTERS, ELEMENT_COLORS, STAT_KEYS, RESIST_ATTR_KEYS, RESIST_ELEM_KEYS } = ICONS;
+  let activeModalSlug = '';
 
   // --- Estado persistido ---
   function defaultState() {
@@ -118,12 +120,12 @@
 
   function attrBadgeHtml(attr) {
     const m = ATTR_META[attr] || ATTR_META['No Data'];
-    return `<span class="micro-tag" style="color:${m.color};background:${m.bg};border-color:${m.border}">${esc(attr)}</span>`;
+    return `<span class="micro-tag" style="color:${m.color};background:${m.bg};border-color:${m.border}">${esc(I18N.tAttr(attr))}</span>`;
   }
 
   function genBadgeHtml(gen) {
     const m = GEN_META[gen] || { short: gen, color: '#9BA2AE' };
-    return `<span class="micro-tag" style="color:${m.color};border-color:rgba(255,255,255,0.12)">${esc(gen)}</span>`;
+    return `<span class="micro-tag" style="color:${m.color};border-color:rgba(255,255,255,0.12)">${esc(I18N.tGen(gen))}</span>`;
   }
 
   function reqChipsHtml(digi, discountPct) {
@@ -161,7 +163,13 @@
         exact.push(d);
       } else if (nl.startsWith(q)) {
         starts.push(d);
-      } else if (nl.includes(q) || d.generation.toLowerCase().includes(q) || d.basePersonality.toLowerCase().includes(q)) {
+      } else if (nl.includes(q)
+        || d.generation.toLowerCase().includes(q)
+        || I18N.tGen(d.generation).toLowerCase().includes(q)
+        || d.basePersonality.toLowerCase().includes(q)
+        || I18N.tPers(d.basePersonality).toLowerCase().includes(q)
+        || d.attribute.toLowerCase().includes(q)
+        || I18N.tAttr(d.attribute).toLowerCase().includes(q)) {
         contains.push(d);
       }
       if (exact.length + starts.length + contains.length >= limit * 3) break;
@@ -241,7 +249,7 @@
             <img src="${esc(d.icon)}" alt="${esc(d.name)}" loading="lazy" />
             <span class="ac-meta">
               <span class="ac-name">${esc(d.name)}</span>
-              <span class="ac-sub">#${d.number} · ${esc(d.generation)} · ${esc(d.attribute)} · ${esc(d.basePersonality)}</span>
+              <span class="ac-sub">#${d.number} · ${esc(I18N.tGen(d.generation))} · ${esc(I18N.tAttr(d.attribute))} · ${esc(I18N.tPers(d.basePersonality))}</span>
             </span>
           </button>
         `).join('');
@@ -376,7 +384,7 @@
             <span class="tree-label-col">
               <span class="tree-name-line">
                 <span class="tree-name">${esc(d.name)}</span>
-                <span class="tree-personality">(${esc(d.basePersonality)})</span>
+                <span class="tree-personality">(${esc(I18N.tPers(d.basePersonality))})</span>
               </span>
               <span class="tree-sub-badges">
                 ${genBadgeHtml(d.generation)}
@@ -450,7 +458,7 @@
       <img src="${esc(d.icon)}" alt="${esc(d.name)}" />
       <div style="min-width:0">
         <div class="ps-name">${esc(d.name)}</div>
-        <div class="ps-sub">#${d.number} · ${esc(d.generation)} · ${esc(d.attribute)} (${esc(d.basePersonality)})</div>
+        <div class="ps-sub">#${d.number} · ${esc(I18N.tGen(d.generation))} · ${esc(I18N.tAttr(d.attribute))} (${esc(I18N.tPers(d.basePersonality))})</div>
       </div>
     `;
   }
@@ -520,8 +528,8 @@
         <button type="button" class="route-step-node" data-detail="${esc(fromD.slug)}">
           <img src="${esc(fromD.icon)}" alt="${esc(fromD.name)}" loading="lazy" />
           <div class="route-step-info">
-            <div class="route-step-name">${esc(fromD.name)} <span class="tree-personality">(${esc(fromD.basePersonality)})</span></div>
-            <div class="route-step-sub">Inicio · ${esc(fromD.generation)} · ${esc(fromD.attribute)}</div>
+            <div class="route-step-name">${esc(fromD.name)} <span class="tree-personality">(${esc(I18N.tPers(fromD.basePersonality))})</span></div>
+            <div class="route-step-sub">Inicio · ${esc(I18N.tGen(fromD.generation))} · ${esc(I18N.tAttr(fromD.attribute))}</div>
           </div>
         </button>
       `;
@@ -539,8 +547,8 @@
           <button type="button" class="route-step-node" data-detail="${esc(target.slug)}">
             <img src="${esc(target.icon)}" alt="${esc(target.name)}" loading="lazy" />
             <div class="route-step-info">
-              <div class="route-step-name">${esc(target.name)} <span class="tree-personality">(${esc(target.basePersonality)})</span></div>
-              <div class="route-step-sub">#${target.number} · ${esc(target.generation)} · ${esc(target.attribute)}</div>
+              <div class="route-step-name">${esc(target.name)} <span class="tree-personality">(${esc(I18N.tPers(target.basePersonality))})</span></div>
+              <div class="route-step-sub">#${target.number} · ${esc(I18N.tGen(target.generation))} · ${esc(I18N.tAttr(target.attribute))}</div>
             </div>
           </button>
         `;
@@ -568,22 +576,38 @@
   function renderDexFilterChips() {
     const genBox = document.getElementById('dex-gen-filters');
     genBox.innerHTML = `<button type="button" class="chip-tab ${dexFilters.gen === '' ? 'active' : ''}" data-gen="">Todas las etapas</button>` +
-      GENERATIONS.map((g) => `<button type="button" class="chip-tab ${dexFilters.gen === g.id ? 'active' : ''}" data-gen="${esc(g.id)}">${esc(g.id)}</button>`).join('');
+      GENERATIONS.map((g) => `<button type="button" class="chip-tab ${dexFilters.gen === g.id ? 'active' : ''}" data-gen="${esc(g.id)}">${esc(I18N.tGen(g.id))}</button>`).join('');
 
     const attrBox = document.getElementById('dex-attr-filters');
     attrBox.innerHTML = `<button type="button" class="chip-tab ${dexFilters.attr === '' ? 'active' : ''}" data-attr="">Todos los atributos</button>` +
-      ATTRIBUTES.map((a) => `<button type="button" class="chip-tab ${dexFilters.attr === a.id ? 'active' : ''}" data-attr="${esc(a.id)}">${esc(a.id)}</button>`).join('');
+      ATTRIBUTES.map((a) => `<button type="button" class="chip-tab ${dexFilters.attr === a.id ? 'active' : ''}" data-attr="${esc(a.id)}">${esc(I18N.tAttr(a.id))}</button>`).join('');
 
     const extras = [
       { id: '', label: 'Todos' },
       { id: 'ridable', label: 'Montable' },
       { id: 'item', label: 'Objeto' },
-      { id: 'jogress', label: 'Jogress' },
+      { id: 'jogress', label: I18N.getLang() === 'es' ? 'ADN / Jogress' : 'Jogress' },
       { id: 'owned', label: 'Obtenidos' },
       { id: 'missing', label: 'Faltantes' }
     ];
     const extraBox = document.getElementById('dex-extra-filters');
     extraBox.innerHTML = extras.map((ex) => `<button type="button" class="chip-tab ${dexFilters.extra === ex.id ? 'active' : ''}" data-extra="${ex.id}">${ex.label}</button>`).join('');
+
+    const sortSel = document.getElementById('dex-sort');
+    if (sortSel) {
+      const optMap = {
+        number: '# Digipedia',
+        name: 'Nombre A–Z',
+        total99: I18N.getLang() === 'es' ? 'Total Nv.99' : 'Total Lv.99',
+        ATK: `${I18N.tStat('ATK')} ${I18N.getLang() === 'es' ? 'Nv.99' : 'Lv.99'}`,
+        INT: `${I18N.tStat('INT')} ${I18N.getLang() === 'es' ? 'Nv.99' : 'Lv.99'}`,
+        SPD: `${I18N.tStat('SPD')} ${I18N.getLang() === 'es' ? 'Nv.99' : 'Lv.99'}`,
+        HP: `${I18N.tStat('HP')} ${I18N.getLang() === 'es' ? 'Nv.99' : 'Lv.99'}`
+      };
+      Array.from(sortSel.options).forEach((o) => {
+        if (optMap[o.value]) o.textContent = optMap[o.value];
+      });
+    }
   }
 
   function filterAndSortDex() {
@@ -602,8 +626,14 @@
           d.name.toLowerCase().includes(q) ||
           String(d.number).includes(q.replace(/^#/, '')) ||
           (d.type || '').toLowerCase().includes(q) ||
+          I18N.tType(d.type).toLowerCase().includes(q) ||
           (d.basePersonality || '').toLowerCase().includes(q) ||
-          (d.traits || []).some((t) => t.toLowerCase().includes(q)) ||
+          I18N.tPers(d.basePersonality).toLowerCase().includes(q) ||
+          (d.generation || '').toLowerCase().includes(q) ||
+          I18N.tGen(d.generation).toLowerCase().includes(q) ||
+          (d.attribute || '').toLowerCase().includes(q) ||
+          I18N.tAttr(d.attribute).toLowerCase().includes(q) ||
+          (d.traits || []).some((t) => t.toLowerCase().includes(q) || I18N.tTrait(t).toLowerCase().includes(q)) ||
           (d.specialSkills || []).some((s) => s.name.toLowerCase().includes(q));
         if (!hit) return false;
       }
@@ -649,7 +679,7 @@
           <button type="button" class="dex-card-body" data-detail="${esc(d.slug)}">
             <img src="${esc(d.icon)}" alt="${esc(d.name)}" loading="lazy" />
             <div class="dex-name">${esc(d.name)}</div>
-            <div class="dex-pers">${esc(d.basePersonality)}</div>
+            <div class="dex-pers">${esc(I18N.tPers(d.basePersonality))}</div>
             <div class="dex-badges">
               ${genBadgeHtml(d.generation)}
               ${attrBadgeHtml(d.attribute)}
@@ -718,7 +748,7 @@
               <div style="min-width:0">
                 <div class="team-digi-role">Actual</div>
                 <div class="team-digi-name">${esc(cur.name)}</div>
-                <div class="team-digi-sub">${esc(cur.generation)} · ${esc(cur.basePersonality)}</div>
+                <div class="team-digi-sub">${esc(I18N.tGen(cur.generation))} · ${esc(I18N.tPers(cur.basePersonality))}</div>
               </div>
             </button>
             ${tgt ? `
@@ -728,7 +758,7 @@
                 <div style="min-width:0">
                   <div class="team-digi-role">Meta</div>
                   <div class="team-digi-name">${esc(tgt.name)}</div>
-                  <div class="team-digi-sub">${esc(tgt.generation)} · ${esc(tgt.basePersonality)}</div>
+                  <div class="team-digi-sub">${esc(I18N.tGen(tgt.generation))} · ${esc(I18N.tPers(tgt.basePersonality))}</div>
                 </div>
               </button>
             ` : ''}
@@ -790,6 +820,9 @@
   function openDigiModal(slug) {
     const d = BY_SLUG[slug];
     if (!d) return;
+    activeModalSlug = slug;
+    const isEs = I18N.getLang() === 'es';
+    const lvLbl = isEs ? 'Nv.' : 'Lv.';
     const owned = ownedSet.has(slug);
     const total1 = STAT_KEYS.reduce((s, k) => s + (d.stats[k] ? d.stats[k][0] : 0), 0);
     const total99 = totalLv99(d);
@@ -801,23 +834,27 @@
       const pct = Math.min(100, Math.round((v99 / maxStat) * 100));
       return `
         <div class="stat-row">
-          <span class="stat-k">${k}</span>
+          <span class="stat-k">${esc(I18N.tStat(k))}</span>
           <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pct}%"></div></div>
           <span class="stat-vals"><span>${v1} / </span>${v99}</span>
         </div>
       `;
     }).join('');
 
-    function resistCells(keys, map) {
+    function resistCells(keys, map, labelFn) {
       return keys.map((k) => {
         const val = map && map[k] != null ? Number(map[k]) : 1;
         let cls = '';
         if (val >= 1.5) cls = 'weak';
         else if (val === 0) cls = 'imm';
         else if (val < 1) cls = 'res';
-        return `<div class="resist-cell ${cls}"><span class="rk">${esc(k)}</span><span class="rv">${val}×</span></div>`;
+        return `<div class="resist-cell ${cls}"><span class="rk">${esc(labelFn(k))}</span><span class="rv">${val}×</span></div>`;
       }).join('');
     }
+
+    const traitsHtml = (d.traits || []).length
+      ? d.traits.map((t) => `<span class="micro-tag">${esc(I18N.tTrait(t))}</span>`).join('')
+      : '';
 
     const fromChips = (d.evolvesFrom || []).map((s) => BY_SLUG[s]).filter(Boolean).map((p) => `
       <button type="button" class="evo-chip" data-detail="${esc(p.slug)}">
@@ -837,19 +874,22 @@
       if (!arr || !arr.length) return `<p class="detail-desc" style="color:var(--muted)">Ninguna registrada.</p>`;
       return `<div class="skill-list">${arr.map((sk) => {
         const elColor = ELEMENT_COLORS[sk.element] || '#9BA2AE';
-        const lvlTxt = isAttach && sk.level ? ` · Lv.${sk.level}` : '';
+        const lvlTxt = isAttach && sk.level ? ` · ${lvLbl}${sk.level}` : '';
+        const spLbl = isEs ? 'PM' : 'SP';
+        const pwrLbl = isEs ? 'Pot.' : 'Pow';
         return `
           <div class="skill-card">
             <div class="skill-head">
               <span class="skill-name">${esc(sk.name)}</span>
-              <span class="skill-meta" style="color:${elColor}">${esc(sk.element || '')} · SP ${sk.spCost || 0}${sk.power ? ` · Pow ${sk.power}` : ''}${lvlTxt}</span>
+              <span class="skill-meta" style="color:${elColor}">${esc(I18N.tElem(sk.element || ''))} · ${spLbl} ${sk.spCost || 0}${sk.power ? ` · ${pwrLbl} ${sk.power}` : ''}${lvlTxt}</span>
             </div>
-            <p class="skill-desc">${esc(sk.description || '')}</p>
+            <p class="skill-desc">${esc(I18N.tSkillDesc(sk.description || ''))}</p>
           </div>
         `;
       }).join('')}</div>`;
     }
 
+    const localizedDesc = I18N.tDesc(d.slug, d.description);
     const body = document.getElementById('modal-digi-body');
     body.innerHTML = `
       <div class="detail-hero">
@@ -857,12 +897,12 @@
           <img src="${esc(d.icon)}" alt="${esc(d.name)}" />
         </div>
         <div class="detail-head-info">
-          <div class="detail-num">#${String(d.number).padStart(3, '0')} · ${esc(d.type || 'Digimon')}</div>
+          <div class="detail-num">#${String(d.number).padStart(3, '0')} · ${esc(I18N.tType(d.type || 'Digimon'))}</div>
           <h2 class="detail-name" id="modal-digi-title">${esc(d.name)}</h2>
           <div class="detail-chips">
             ${genBadgeHtml(d.generation)}
             ${attrBadgeHtml(d.attribute)}
-            <span class="micro-tag">${esc(d.basePersonality)}</span>
+            <span class="micro-tag">${esc(I18N.tPers(d.basePersonality))}</span>
             ${d.ridable ? `<span class="micro-tag" style="color:var(--accent-2);border-color:rgba(88,184,217,0.4)">${UI.ride} Montable</span>` : ''}
           </div>
         </div>
@@ -874,6 +914,13 @@
         <button type="button" class="btn-mini" id="modal-route-to" data-slug="${esc(d.slug)}">${UI.route} Ruta hasta aquí</button>
         <button type="button" class="btn-mini" id="modal-add-team" data-slug="${esc(d.slug)}">${UI.plus} A Mi Equipo</button>
       </div>
+
+      ${traitsHtml ? `
+        <div class="detail-section">
+          <h3>Rasgos</h3>
+          <div class="detail-chips">${traitsHtml}</div>
+        </div>
+      ` : ''}
 
       ${reqs ? `
         <div class="detail-section">
@@ -893,18 +940,18 @@
       </div>
 
       <div class="detail-section">
-        <h3>Estadísticas (Lv.1 / Lv.99) · Total ${total1} / ${total99}</h3>
+        <h3>Estadísticas (${lvLbl}1 / ${lvLbl}99) · Total ${total1} / ${total99}</h3>
         <div class="stats-table">${statsHtml}</div>
       </div>
 
       <div class="detail-section">
         <h3>Resistencias de Atributo</h3>
-        <div class="resist-grid">${resistCells(RESIST_ATTR_KEYS, d.attributeResistances)}</div>
+        <div class="resist-grid">${resistCells(RESIST_ATTR_KEYS, d.attributeResistances, I18N.tAttr)}</div>
       </div>
 
       <div class="detail-section">
         <h3>Resistencias Elementales</h3>
-        <div class="resist-grid">${resistCells(RESIST_ELEM_KEYS, d.elementalResistances)}</div>
+        <div class="resist-grid">${resistCells(RESIST_ELEM_KEYS, d.elementalResistances, I18N.tElem)}</div>
       </div>
 
       <div class="detail-section">
@@ -917,10 +964,10 @@
         ${skillsHtml(d.attachmentSkills, true)}
       </div>
 
-      ${d.description ? `
+      ${localizedDesc ? `
         <div class="detail-section">
           <h3>Descripción</h3>
-          <p class="detail-desc">${esc(d.description)}</p>
+          <p class="detail-desc">${esc(localizedDesc)}</p>
         </div>
       ` : ''}
     `;
@@ -931,6 +978,7 @@
   function closeModal(id) {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
+    if (id === 'modal-digi') activeModalSlug = '';
   }
 
   // --- MODAL: EQUIPO (CREAR / EDITAR) ---
@@ -1102,7 +1150,36 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // Header QR
+    // Header lang & QR
+    function updateLangLabels() {
+      const isEs = I18N.getLang() === 'es';
+      const langBtn = document.getElementById('btn-toggle-lang');
+      if (langBtn) langBtn.textContent = isEs ? 'ES' : 'EN';
+      const pills = document.querySelectorAll('#tree-category-pills .chip-tab');
+      const labels = isEs
+        ? { starters: 'Iniciales', it1: 'Entrenamiento I (7)', it2: 'Entrenamiento II (13)', recent: 'Recientes' }
+        : { starters: 'Starters', it1: 'In-Training I (7)', it2: 'In-Training II (13)', recent: 'Recent' };
+      pills.forEach((b) => {
+        if (labels[b.dataset.cat]) b.textContent = labels[b.dataset.cat];
+      });
+    }
+    updateLangLabels();
+    document.getElementById('btn-toggle-lang').addEventListener('click', () => {
+      const next = I18N.getLang() === 'es' ? 'en' : 'es';
+      I18N.setLang(next);
+      updateLangLabels();
+      renderTreeQuickChips();
+      renderTree();
+      renderRoutePickers();
+      renderRouteResults();
+      renderDex();
+      renderTeam();
+      if (activeModalSlug && !document.getElementById('modal-digi').classList.contains('hidden')) {
+        openDigiModal(activeModalSlug);
+      }
+      showToast(next === 'es' ? 'Idioma: Español' : 'Language: English');
+    });
+
     document.getElementById('btn-open-qr').addEventListener('click', openQrModal);
     document.getElementById('btn-copy-url').addEventListener('click', () => copyText(PUBLIC_URL, 'Enlace copiado'));
 

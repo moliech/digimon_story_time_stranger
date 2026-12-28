@@ -6,19 +6,21 @@
     if (!digi || !digi.evolutionCondition) return [];
     const ec = digi.evolutionCondition;
     const pct = Math.max(0, Math.min(80, Number(discountPct) || 0));
+    const i18n = window.TS_I18N;
+    const isEs = !i18n || i18n.getLang() === 'es';
     const chips = [];
 
     if (ec.agentRank && ec.agentRank.value != null) {
       chips.push({
         kind: 'rank',
-        label: `Agent Rank ${ec.agentRank.op || '>='} ${ec.agentRank.value}`
+        label: `${isEs ? 'Rango de agente' : 'Agent Rank'} ${ec.agentRank.op || '>='} ${ec.agentRank.value}`
       });
     }
 
     if (ec.talent && ec.talent.value != null) {
       chips.push({
         kind: 'talent',
-        label: `Talent ${ec.talent.op || '>='} ${ec.talent.value}`
+        label: `${isEs ? 'Talento' : 'Talent'} ${ec.talent.op || '>='} ${ec.talent.value}`
       });
     }
 
@@ -28,42 +30,48 @@
         if (!cond || cond.value == null) continue;
         const base = Number(cond.value);
         const reduced = pct > 0 ? Math.ceil(base * (1 - pct / 100)) : base;
+        const kLabel = i18n ? i18n.tStat(k) : k;
         chips.push({
           kind: 'stat',
           stat: k,
           baseValue: base,
           value: reduced,
           discounted: pct > 0 && reduced < base,
-          label: `${k} ${cond.op || '>='} ${reduced}`,
-          rawLabel: `${k} ${cond.op || '>='} ${base}`
+          label: `${kLabel} ${cond.op || '>='} ${reduced}`,
+          rawLabel: `${kLabel} ${cond.op || '>='} ${base}`
         });
       }
     }
 
     if (ec.requiredItem) {
+      const itemLabel = i18n ? i18n.tItem(ec.requiredItem) : ec.requiredItem;
       chips.push({
         kind: 'item',
-        label: `Objeto: ${ec.requiredItem}`
+        label: `${isEs ? 'Objeto' : 'Item'}: ${itemLabel}`
       });
     }
 
     if (Array.isArray(ec.agentSkills) && ec.agentSkills.length) {
       for (const s of ec.agentSkills) {
+        const catLabel = i18n ? i18n.tAgentCat(s.category) : s.category;
         chips.push({
           kind: 'skill',
-          label: `${s.category} ≥ ${s.value}`
+          label: `${catLabel} ≥ ${s.value}`
         });
       }
     }
 
     if (Array.isArray(ec.jogressPartners) && ec.jogressPartners.length) {
       const names = ec.jogressPartners
-        .map((p) => (p.personality ? `${p.name} (${p.personality})` : p.name))
+        .map((p) => {
+          const pers = p.personality && i18n ? i18n.tPers(p.personality) : p.personality;
+          return pers ? `${p.name} (${pers})` : p.name;
+        })
         .join(' + ');
       chips.push({
         kind: 'jogress',
         partners: ec.jogressPartners,
-        label: `Jogress: ${names}`
+        label: `${isEs ? 'ADN / Jogress' : 'Jogress'}: ${names}`
       });
     }
 

@@ -33,6 +33,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button type="button" class="btn-top-icon btn-lang" id="btn-toggle-lang" aria-label="Cambiar idioma Español / Inglés">ES</button>
         <button type="button" class="btn-top-icon" id="btn-open-qr" aria-label="Compartir QR y créditos">
           <span id="header-qr-icon"></span>
           <span>QR / Info</span>
@@ -62,9 +63,9 @@
           </div>
 
           <div class="pill-strip" id="tree-category-pills" role="tablist" aria-label="Categorías rápidas">
-            <button type="button" class="chip-tab active" data-cat="starters">Starters</button>
-            <button type="button" class="chip-tab" data-cat="it1">In-Training I (7)</button>
-            <button type="button" class="chip-tab" data-cat="it2">In-Training II (13)</button>
+            <button type="button" class="chip-tab active" data-cat="starters">Iniciales</button>
+            <button type="button" class="chip-tab" data-cat="it1">Entrenamiento I (7)</button>
+            <button type="button" class="chip-tab" data-cat="it2">Entrenamiento II (13)</button>
             <button type="button" class="chip-tab" data-cat="recent">Recientes</button>
           </div>
 
@@ -360,6 +361,8 @@
   <div class="toast hidden" id="app-toast" role="status" aria-live="polite"></div>
 
   <script src="data/digimon.js" defer></script>
+  <script src="data/descriptions_es.js" defer></script>
+  <script src="js/i18n.js" defer></script>
   <script src="js/icons.js" defer></script>
   <script src="js/planner.js" defer></script>
   <script src="js/app.js" defer></script>

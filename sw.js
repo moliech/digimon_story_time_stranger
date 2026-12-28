@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ts-digipedia-v1';
+const CACHE_NAME = 'ts-digipedia-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const CORE_ASSETS = [
   './manifest.webmanifest',
   './icon.svg',
   './data/digimon.js',
+  './data/descriptions_es.js',
+  './js/i18n.js',
   './js/icons.js',
   './js/planner.js',
   './js/app.js'
